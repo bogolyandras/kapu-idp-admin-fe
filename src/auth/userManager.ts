@@ -12,5 +12,5 @@ export const userManager = new UserManager({
   scope: config.scope,
   userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
   automaticSilentRenew: true, // uses the rotating refresh token
-  loadUserInfo: false,
+  loadUserInfo: true, // preferred_username is only served by /userinfo, not in the ID token
 });

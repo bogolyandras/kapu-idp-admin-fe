@@ -18,7 +18,7 @@ export const config = {
   adminApi: (read(() => process.env.PUBLIC_ADMIN_API) || `${issuer}/admin/api/v1`).replace(/\/+$/, ""),
   redirectUri: `${location.origin}/callback`,
   postLogoutRedirectUri: `${location.origin}/`,
-  scope: "openid admin:users offline_access",
+  scope: "openid profile admin:users offline_access",
 };
 
 export const configProblem =
