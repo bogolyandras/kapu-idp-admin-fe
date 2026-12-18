@@ -51,3 +51,14 @@ test("204 returns undefined", async () => {
   globalThis.fetch = (async () => new Response(null, { status: 204 })) as unknown as typeof fetch;
   expect(await api("DELETE", "/users/1")).toBeUndefined();
 });
+
+test("listUserGroups unwraps the groups array", async () => {
+  const { listUserGroups } = await import("./users");
+  let url = "";
+  globalThis.fetch = (async (u: string) => {
+    url = u;
+    return json(200, { groups: [{ resource: "forgejo-a", group: "admin" }] });
+  }) as unknown as typeof fetch;
+  expect(await listUserGroups("u 1")).toEqual([{ resource: "forgejo-a", group: "admin" }]);
+  expect(url).toBe("http://idp/admin/api/v1/users/u%201/groups");
+});

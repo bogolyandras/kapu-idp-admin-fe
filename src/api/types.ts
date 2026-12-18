@@ -9,6 +9,7 @@ export interface User {
 export interface RoleDef {
   name: string;
   scopes: string[];
+  groups?: string[];
 }
 
 export interface Resource {
@@ -17,8 +18,14 @@ export interface Resource {
   audience: string;
   builtin: boolean;
   scopes: string[];
+  groups?: string[];
   roles: RoleDef[];
   created_at: string;
+}
+
+export interface EffectiveGroup {
+  resource: string;
+  group: string;
 }
 
 export interface RoleAssignment {

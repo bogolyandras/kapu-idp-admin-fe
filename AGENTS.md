@@ -33,3 +33,4 @@ There is no linter configured.
 - The UI tells the operator that role changes only reach a token on its next refresh or login (up to 10 minutes).
 - Password validation is server-side only (client checks "required"); show the server's message.
 - The server has no paging or reverse role lookup; filter and sort in the client.
+- Groups are read-only: the UI only shows them (role picker, resources page, "Effective groups" on user detail), never edits them. Always show a group together with its resource, since names are only unique per resource. Treat `groups` fields as optional when reading (older servers).

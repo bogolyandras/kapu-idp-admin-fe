@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Resource, RoleAssignment, User } from "./types";
+import type { EffectiveGroup, Resource, RoleAssignment, User } from "./types";
 
 const enc = encodeURIComponent;
 
@@ -13,6 +13,8 @@ export const resetPassword = (id: string, password: string) =>
 
 export const listUserRoles = async (id: string) =>
   (await api<{ roles: RoleAssignment[] }>("GET", `/users/${enc(id)}/roles`)).roles;
+export const listUserGroups = async (id: string) =>
+  (await api<{ groups: EffectiveGroup[] }>("GET", `/users/${enc(id)}/groups`)).groups;
 export const assignRole = (id: string, resource: string, role: string) =>
   api("PUT", `/users/${enc(id)}/roles/${enc(resource)}/${enc(role)}`);
 export const removeRole = (id: string, resource: string, role: string) =>
