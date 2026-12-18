@@ -1,0 +1,18 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+main.center { text-align: center; padding-top: 4rem; }
+.topbar { display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid #8884; }
+.topbar nav { display: flex; gap: .75rem; }
+.topbar a.active { font-weight: 600; }
+.spacer { flex: 1; }
+.muted { opacity: .65; }
+.error { color: #c0392b; }
+.ok { color: #2e8b57; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #8883; }
+input, select, button { font: inherit; padding: .35rem .6rem; }
+.stack { display: grid; gap: .5rem; max-width: 22rem; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.card { border: 1px solid #8884; border-radius: 6px; padding: 0 1rem; margin: 1rem 0; }
+button.danger { color: #c0392b; }
