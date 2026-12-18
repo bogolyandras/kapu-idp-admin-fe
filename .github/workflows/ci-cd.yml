@@ -1,0 +1,76 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One run at a time per branch/PR. A run that is waiting gets replaced by a newer one,
+# so commits pushed during a run are skipped in favour of the latest. Runs on main are
+# never cancelled mid-deploy; superseded pull request runs are.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test
+
+      - name: Build project
+        run: bun run build
+        env:
+          PUBLIC_ISSUER: ${{ vars.PUBLIC_ISSUER }}
+          PUBLIC_CLIENT_ID: ${{ vars.PUBLIC_CLIENT_ID }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  deploy:
+    # Only deploy commits that land on main, never pull requests.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+      - name: Deploy to Bunny Storage
+        uses: bogolyandras/bunny-blue-green-deploy@v1
+        with:
+          api-key: ${{ secrets.BUNNY_API_KEY }}
+          pull-zone-id: ${{ secrets.BUNNY_PULL_ZONE_ID }}
+          storage-zone-a: ${{ secrets.BUNNY_STORAGE_ZONE_A }}
+          storage-zone-b: ${{ secrets.BUNNY_STORAGE_ZONE_B }}
+          storage-endpoint: ${{ vars.BUNNY_STORAGE_ENDPOINT }}
